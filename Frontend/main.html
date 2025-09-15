@@ -1,0 +1,165 @@
+<html>
+    <head>
+        <link href="Main.css" rel="stylesheet"/>
+        <script src="jquery-1.10.2.min.js"></script>
+        <script type="text/javascript" src="/eel.js"></script>
+    </head>
+    <body>
+        <div id="bg">
+            <div id="blackLayer"></div>
+            <img src="Poster1.jpg"/>
+        </div>
+       
+        <div id="main">
+            <div id="image">
+                <img src="Poster1.jpg"/>
+            </div>
+            <div id="player">
+                <div id="songTitle">Demo</div>
+                <div id="buttons">
+                    <button id="pre" onclick="pre()"><img src="Pre.png" height="90%" width="90%"/></button>
+                    <button id="play" onclick="playOrPauseSong()"><img src="Pause.png"/></button>
+                    <button id="next" onclick="next()"><img src="Next.png" height="90%" width="90%"/></button>
+                </div>
+                
+                <div id="seek-bar">
+                    <div id="fill"></div>
+                    <div id="handle"></div>
+                </div>
+                <div id="currentTime">00:00/00:00</div>
+          		<br>
+                <div id="mod"><input type="button" name="mode"  onclick="getTime()" value="Detect Emotion"></div>
+            </div>
+        </div>
+    </body>
+    <script type="text/javascript">
+    
+        var songs = ["songs\\ban ja rani.mp3"
+,"songs\\Banduk meri laila.mp3"
+,"songs\\barish.mp3"
+,"songs\\haareya.mp3"
+,"songs\\ik vari aa.mp3"
+,"songs\\main tera.mp3"
+,"songs\\mercy.mp3"
+,"songs\\musafir.mp3"
+,"songs\\o sathi.mp3"
+,"songs\\phir bhi.mp3"];
+        var poster = ["images\\\\1.jpg",
+"images\\\\2.jpg",
+"images\\\\3.jpg",
+"images\\\\4.jpg",
+"images\\\\5.jpg",
+"images\\\\6.jpg",
+"images\\\\7.jpg",
+"images\\\\8.jpg",
+"images\\\\9.jpg",
+"images\\\\10.jpg"];
+		var va;
+        var mood=[["1","2","3"],["4","5"],["6","7","8"],["9","10"]];
+        var songTitle = document.getElementById("songTitle");
+        var fillBar = document.getElementById("fill");
+        var currentTime=document.getElementById("currentTime");
+      //  var pa;
+        var song = new Audio();
+        var currentSong = 0; 
+        var a;
+               
+        function playSong(){
+        	//alert("The value of the current song "+currentSong);
+            
+            song.src = songs[currentSong]; 
+            
+            songTitle.textContent = songs[currentSong];
+            
+            song.play();
+        }
+        
+        function playOrPauseSong(){
+            
+            if(song.paused){
+                song.play();
+                $("#play img").attr("src","Pause.png");
+            }
+            else{
+                song.pause();
+                $("#play img").attr("src","Play.png");
+            }
+        }
+        
+        song.addEventListener('timeupdate',function(){ 
+            
+            var position = song.currentTime / song.duration;
+            
+            fillBar.style.width = position * 100 +'%';
+            convertTime(Math.round(song.currentTime));
+            if(song.ended){
+            	next();
+            }
+        });
+        function convertTime(seconds){
+        	var min=Math.floor(seconds/60);
+        	var sec=seconds%60;
+        	min= (min<10)?"0"+min:min;
+        	sec=(sec<10)?"0"+sec:sec;
+        	currentTime.textContent=min+":"+sec;
+        	totalTime(Math.round(song.duration));
+        }
+        function totalTime(seconds){
+           	var min=Math.floor(seconds/60);
+        	var sec=seconds%60;
+        	min= (min<10)?"0"+min:min;
+        	sec=(sec<10)?"0"+sec:sec;
+        	currentTime.textContent+="/"+min+":"+sec;
+        	
+        }
+    
+        function next(){
+            currentSong++;
+            //alert(mood[va][mood[va].length-1]);
+            if(currentSong>=mood[va][mood[va].length-1]){
+                currentSong=mood[va][0];
+                currentSong--; 
+            }
+            playSong();
+            $("#play img").attr("src","Pause.png");
+            $("#image img").attr("src",poster[currentSong]);
+            $("#bg img").attr("src",poster[currentSong]);
+        }
+    
+        function pre(){
+            currentSong--;
+            if(currentSong < mood[va][0]-1){
+                currentSong = mood[va][mood[va].length-1];
+                currentSong--;
+            }
+            playSong();
+            $("#play img").attr("src","Pause.png");
+            $("#image img").attr("src",poster[currentSong]);
+            $("#bg img").attr("src",poster[currentSong]);
+        }
+function moody(val){
+	var index=Math.random()*mood[val].length;
+	index=parseInt(index);
+	//alert(index);
+	va=val;
+	currentSong=mood[val][index]-1;
+	//alert("The value of the "+currentSong);
+	playSong();
+	$("#play img").attr("src","Pause.png");
+            $("#image img").attr("src",poster[currentSong]);
+            $("#bg img").attr("src",poster[currentSong]);
+}
+
+async function getTime() {
+                let value = await eel.getEmotion()();
+                if(value=="Angry")
+                	moody(0);
+                else if(value=="Happy")
+                	moody(1);
+                else if(value=="Sad")
+                	moody(2);
+                else
+                	moody(3);
+            }        
+    </script>    
+</html>
